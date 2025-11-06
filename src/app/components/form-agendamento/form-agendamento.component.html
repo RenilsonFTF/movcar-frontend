@@ -1,0 +1,152 @@
+<div class="space-y-6">
+  <div *ngIf="sucesso" class="bg-green-900 border border-green-700 text-green-200 p-4 rounded flex items-center gap-3">
+    <lucide-icon [img]="Check" size="24" />
+    <p>Agendamento realizado com sucesso! Enviando para WhatsApp...</p>
+  </div>
+
+  <div *ngIf="erro" class="bg-red-900 border border-red-700 text-red-200 p-4 rounded flex items-center gap-3">
+    <lucide-icon [img]="AlertCircle" size="24" />
+    <p>{{ erro }}</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="agendar()" class="bg-gray-900 rounded-lg border border-gray-700 p-6 space-y-4">
+    <h2 class="text-2xl font-bold text-white mb-6">Formulário de Agendamento</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-light font-bold mb-2">Nome Completo *</label>
+        <input
+          type="text"
+          formControlName="nome"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="Seu nome completo">
+        <p *ngIf="form.get('nome')?.invalid && form.get('nome')?.touched" class="text-red-500 text-sm mt-1">
+          Nome deve ter no mínimo 3 caracteres
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-light font-bold mb-2">Telefone *</label>
+        <input
+          type="text"
+          formControlName="telefone"
+          (blur)="consultarCliente()"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="(82) 98803-8867">
+        <p *ngIf="form.get('telefone')?.invalid && form.get('telefone')?.touched" class="text-red-500 text-sm mt-1">
+          Telefone inválido (10 ou 11 dígitos)
+        </p>
+        <p *ngIf="carregandoCliente" class="text-gray-400 text-sm mt-1">Buscando dados...</p>
+      </div>
+    </div>
+
+    <div *ngIf="clienteExistente" class="bg-blue-900/50 border border-blue-700 rounded p-4">
+      <p class="text-blue-200"><strong>Cliente encontrado:</strong> {{ clienteExistente.nome }}</p>
+      <p *ngIf="agendamentosHistorico.length > 0" class="text-blue-200 text-sm mt-2">
+        <strong>Agendamentos anteriores:</strong> {{ agendamentosHistorico.length }}
+      </p>
+    </div>
+
+    <div>
+      <label class="block text-light font-bold mb-2">Tipo de Serviço *</label>
+      <select
+        formControlName="tipoServico"
+        class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light focus:border-primary focus:outline-none transition">
+        <option value="">Selecione o tipo de serviço</option>
+        <option [value]="tipoServico.ESTETICA_AUTOMOTIVA">Estética Automotiva</option>
+        <option [value]="tipoServico.LAVAGEM_ESTOFADOS">Lavagem de Estofados</option>
+        <option value="AMBOS">Ambos</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-light font-bold mb-2">CEP *</label>
+        <input
+          type="text"
+          formControlName="cep"
+          (blur)="consultarCEP()"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="00000-000"
+          maxlength="8">
+        <p *ngIf="form.get('cep')?.invalid && form.get('cep')?.touched" class="text-red-500 text-sm mt-1">
+          CEP deve ter 8 dígitos
+        </p>
+        <p *ngIf="carregandoCEP" class="text-gray-400 text-sm mt-1">Consultando CEP...</p>
+      </div>
+
+      <div>
+        <label class="block text-light font-bold mb-2">Logradouro *</label>
+        <input
+          type="text"
+          formControlName="logradouro"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="Rua, Avenida, etc">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="col-span-2 md:col-span-1">
+        <label class="block text-light font-bold mb-2">Número *</label>
+        <input
+          type="text"
+          formControlName="numero"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="123">
+      </div>
+
+      <div class="col-span-2 md:col-span-1">
+        <label class="block text-light font-bold mb-2">Complemento</label>
+        <input
+          type="text"
+          formControlName="complemento"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="Apto, Bloco, etc">
+      </div>
+
+      <div class="col-span-2 md:col-span-1">
+        <label class="block text-light font-bold mb-2">Bairro *</label>
+        <input
+          type="text"
+          formControlName="bairro"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="Centro">
+      </div>
+
+      <div class="col-span-1 md:col-span-1">
+        <label class="block text-light font-bold mb-2">Estado *</label>
+        <input
+          type="text"
+          formControlName="estado"
+          class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+          placeholder="AL"
+          maxlength="2">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-light font-bold mb-2">Cidade *</label>
+      <input
+        type="text"
+        formControlName="cidade"
+        class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition"
+        placeholder="Maceió">
+    </div>
+
+    <div>
+      <label class="block text-light font-bold mb-2">Observações</label>
+      <textarea
+        formControlName="observacao"
+        rows="4"
+        class="w-full bg-dark border border-gray-700 rounded px-4 py-2 text-light placeholder-gray-500 focus:border-primary focus:outline-none transition resize-none"
+        placeholder="Informações adicionais sobre o agendamento"></textarea>
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="!form.valid || enviando"
+      class="w-full bg-primary hover:bg-blue-700 disabled:bg-gray-700 disabled:cursor-not-allowed text-white font-bold py-3 rounded transition">
+      {{ enviando ? 'Processando...' : 'Agendar Serviço' }}
+    </button>
+  </form>
+</div>

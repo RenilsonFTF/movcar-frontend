@@ -1,0 +1,61 @@
+<div class="bg-gray-900 rounded-lg border border-gray-700 p-6">
+  <h2 class="text-2xl font-bold text-primary mb-6">Seu Carrinho</h2>
+
+  <div *ngIf="carrinho.itens.length === 0" class="text-gray-400 text-center py-8">
+    <p>Nenhum serviço selecionado</p>
+  </div>
+
+  <div *ngIf="carrinho.itens.length > 0" class="space-y-4">
+    <div *ngFor="let item of carrinho.itens"
+         class="bg-dark rounded border border-gray-700 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex-grow">
+        <h3 class="font-bold text-light">{{ item.nome }}</h3>
+        <p *ngIf="item.variante" class="text-gray-400 text-sm">{{ item.variante }}</p>
+        <p class="text-white font-bold mt-2">{{ formatarPreco(item.preco || 0) }}</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          (click)="atualizarQuantidade(item.idServico, item.quantidade - 1)"
+          class="bg-gray-700 hover:bg-gray-600 text-white p-1 rounded transition"
+          aria-label="Diminuir quantidade">
+          <lucide-icon [img]="Minus" size="16" />
+        </button>
+        <span class="w-8 text-center font-bold">{{ item.quantidade }}</span>
+        <button
+          (click)="atualizarQuantidade(item.idServico, item.quantidade + 1)"
+          class="bg-gray-700 hover:bg-gray-600 text-white p-1 rounded transition"
+          aria-label="Aumentar quantidade">
+          <lucide-icon [img]="Plus" size="16" />
+        </button>
+      </div>
+
+      <div class="text-right">
+        <p class="text-gray-400 text-sm">Subtotal</p>
+        <p class="text-white font-bold">{{ formatarPreco(subtotalItem(item)) }}</p>
+      </div>
+
+      <button
+        (click)="removerItem(item.idServico)"
+        class="bg-red-600 hover:bg-red-700 text-white p-2 rounded transition"
+        aria-label="Remover item">
+        <lucide-icon [img]="Trash2" size="18" />
+      </button>
+    </div>
+
+    <div class="border-t border-gray-700 pt-4 mt-4">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xl font-bold">
+        <div class="flex justify-between sm:block">
+          <span class="text-light">Total:</span>
+          <span class="text-white sm:ml-2 sm:block">{{ formatarPreco(carrinho.total) }}</span>
+        </div>
+        <button
+          type="button"
+          (click)="limparCarrinho()"
+          class="w-full sm:w-auto bg-gray-800 hover:bg-gray-700 text-white text-base font-semibold py-2 px-4 rounded transition border border-gray-600">
+          Limpar Carrinho
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

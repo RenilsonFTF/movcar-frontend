@@ -1,0 +1,44 @@
+<main class="min-h-screen bg-dark py-8">
+  <div class="container mx-auto px-4">
+    <h1 class="text-4xl md:text-5xl font-bold text-white mb-12">Agendar Serviço</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-8">
+        <app-form-agendamento (tipoServicoChange)="onTipoServicoChange($event)"></app-form-agendamento>
+
+        <div *ngIf="shouldShowEstetica()" class="bg-gray-900 rounded-lg border border-gray-700 p-6">
+          <h2 class="text-2xl font-bold text-white mb-6">Estética Automotiva</h2>
+          <div class="mb-6">
+            <p class="text-gray-300 mb-4">Selecione o tamanho do seu veículo:</p>
+            <div class="flex gap-4">
+              <button
+                (click)="selectedVehicleSize.set('pequeno')"
+                [class.bg-primary]="selectedVehicleSize() === 'pequeno'"
+                [class.bg-gray-700]="selectedVehicleSize() !== 'pequeno'"
+                class="flex-1 py-2 rounded font-bold transition">
+                Carro Pequeno
+              </button>
+              <button
+                (click)="selectedVehicleSize.set('grande')"
+                [class.bg-primary]="selectedVehicleSize() === 'grande'"
+                [class.bg-gray-700]="selectedVehicleSize() !== 'grande'"
+                class="flex-1 py-2 rounded font-bold transition">
+                Carro Grande
+              </button>
+            </div>
+          </div>
+          <app-cards-servicos [tipo]="tipoServico.ESTETICA_AUTOMOTIVA" [tipoVeiculo]="selectedVehicleSize()"></app-cards-servicos>
+        </div>
+
+        <div *ngIf="shouldShowEstofados()" class="bg-gray-900 rounded-lg border border-gray-700 p-6">
+          <h2 class="text-2xl font-bold text-primary mb-6">Lavagem de Estofados</h2>
+          <app-cards-servicos [tipo]="tipoServico.LAVAGEM_ESTOFADOS"></app-cards-servicos>
+        </div>
+      </div>
+
+      <div class="lg:col-span-1">
+        <app-carrinho></app-carrinho>
+      </div>
+    </div>
+  </div>
+</main>

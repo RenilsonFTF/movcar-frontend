@@ -1,0 +1,23 @@
+<main class="min-h-screen bg-dark py-8">
+  <div class="container mx-auto px-4">
+    <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Produtos Utilizados</h1>
+    <p class="text-gray-300 mb-12">Usamos apenas produtos de qualidade premium para os melhores resultados.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let produto of produtos" class="relative overflow-hidden bg-gray-900 border border-gray-700 rounded-lg p-6 hover:border-primary transition">
+        <div class="relative z-10 text-left pr-[55%] sm:pr-[38%] lg:pr-[32%]">
+          <h3 class="text-xl font-bold text-white mb-2">{{ produto.nome }}</h3>
+          <p class="text-gray-400 text-sm mb-3">Marca: <span class="text-primary font-semibold">{{ produto.brand }}</span></p>
+          <p class="text-gray-300">{{ produto.descricao }}</p>
+        </div>
+        <div class="absolute inset-y-0 right-0 w-1/2 sm:w-1/3 lg:w-1/4">
+          <img [src]="produto.imagem || imagemPadrao"
+               [alt]="produto.nome"
+               class="w-full h-full object-cover opacity-80">
+        </div>
+        <div class="absolute inset-y-0 right-0 w-1/3 sm:hidden bg-gradient-to-l from-dark/90 via-dark/50 to-transparent pointer-events-none"></div>
+        <div class="hidden sm:block absolute inset-y-0 right-0 w-1/4 bg-gradient-to-l from-dark/90 via-dark/50 to-transparent pointer-events-none"></div>
+      </div>
+    </div>
+  </div>
+</main>
